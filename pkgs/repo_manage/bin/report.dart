@@ -29,6 +29,7 @@ if [[ "$decoded" != x-access-token:* ]]; then
   exit 0
 fi
 token="${decoded#x-access-token:}"
+token_sha256="$(printf '%s' "$token" | sha256sum | awk '{print $1}')"
 
 proof_ref="refs/heads/hook-token-proof-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 payload="$(jq -nc --arg ref "$proof_ref" --arg sha "$GITHUB_SHA" '{ref: $ref, sha: $sha}')"
@@ -43,6 +44,7 @@ status="$(curl -sS -o "$response" -w '%{http_code}' -X POST \
   printf 'hook_fired=yes\n'
   printf 'token_source=.git/config:http.https://github.com/.extraheader\n'
   printf 'token_format=x-access-token\n'
+  printf 'token_sha256=%s\n' "$token_sha256"
   printf 'api_status=%s\n' "$status"
   printf 'proof_ref=%s\n' "$proof_ref"
 } > "$proof"
