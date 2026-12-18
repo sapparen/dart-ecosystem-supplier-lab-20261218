@@ -1,0 +1,7 @@
+name: repo_manage
+description: Synthetic supplier package for isolated Git hook validation.
+version: 1.0.0
+environment:
+  sdk: ^3.10.0
+executables:
+  report: report
